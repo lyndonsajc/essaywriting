@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Essay Writing Coach</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: linear-gradient(135deg, #f3f7ff, #eefdf7);
+      color: #1f2937;
+    }
+    header {
+      padding: 24px 32px;
+      background: #ffffffcc;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #e5e7eb;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    h1 { margin: 0; font-size: 28px; }
+    .subtitle { margin-top: 6px; color: #6b7280; }
+    .container {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 20px;
+      padding: 24px;
+      max-width: 1400px;
+      margin: auto;
+    }
+    .card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      padding: 20px;
+    }
+    label {
+      font-weight: 700;
+      display: block;
+      margin-bottom: 8px;
+    }
+    select, input, textarea, button {
+      width: 100%;
+      font: inherit;
+      border-radius: 12px;
+      border: 1px solid #d1d5db;
+      padding: 12px;
+    }
+    textarea {
+      min-height: 520px;
+      resize: vertical;
+      line-height: 1.65;
+      font-size: 16px;
+    }
+    button {
+      border: none;
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+    button:hover { background: #1d4ed8; }
+    .danger { background: #dc2626; }
+    .danger:hover { background: #b91c1c; }
+    .muted { color: #6b7280; font-size: 14px; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .stat {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat strong { display: block; font-size: 22px; }
+    .pill {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 3px 4px 3px 0;
+    }
+    .good { background: #dcfce7; color: #166534; }
+    .warn { background: #fef3c7; color: #92400e; }
+    .bad { background: #fee2e2; color: #991b1b; }
+    .info { background: #dbeafe; color: #1e40af; }
+    .feedback-item {
+      border-left: 5px solid #d1d5db;
+      padding: 10px 12px;
+      margin: 10px 0;
+      background: #f9fafb;
+      border-radius: 10px;
+    }
+    .feedback-item.good-border { border-left-color: #22c55e; }
+    .feedback-item.warn-border { border-left-color: #f59e0b; }
+    .feedback-item.bad-border { border-left-color: #ef4444; }
+    .checklist li {
+      margin: 10px 0;
+      line-height: 1.4;
+    }
+    .highlight-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .progress {
+      width: 100%;
+      height: 14px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 16px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #60a5fa, #22c55e);
+      transition: width 0.25s;
+    }
+    .sentence-bank button {
+      margin: 6px 0;
+      background: #f3f4f6;
+      color: #111827;
+      text-align: left;
+      border: 1px solid #e5e7eb;
+      font-weight: 500;
+    }
+    .sentence-bank button:hover { background: #e5e7eb; }
+    footer { text-align: center; padding: 18px; color: #6b7280; }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; padding: 14px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .row { grid-template-columns: 1fr; }
+      textarea { min-height: 380px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Live Essay Writing Coach</h1>
+    <div class="subtitle">A student-friendly writing tool that gives live feedback while the essay is being written.</div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="row">
+        <div>
+          <label for="essayType">Essay type</label>
+          <select id="essayType">
+            <option value="economics-a">Economics Part (a) 10 marks — Requirement 1 + 2 only</option>
+            <option value="economics-b">Economics Part (b) 15 marks — Requirement 1 + 2 + Evaluation</option>
+            <option value="argumentative">Argumentative Essay</option>
+            <option value="gp">General Paper / Discursive Essay</option>
+          </select>
+        </div>
+        <div>
+          <label for="targetWords">Target word count</label>
+          <input id="targetWords" type="number" value="800" min="200" max="2000" />
+        </div>
+      </div>
+
+      <label for="question">Essay question</label>
+      <input id="question" value="Explain why government subsidies may keep essential goods affordable." />
+
+      <div class="stats">
+        <div class="stat"><strong id="wordCount">0</strong><span>Words</span></div>
+        <div class="stat"><strong id="paraCount">0</strong><span>Paragraphs</span></div>
+        <div class="stat"><strong id="sentenceCount">0</strong><span>Sentences</span></div>
+        <div class="stat"><strong id="score">0%</strong><span>Readiness</span></div>
+      </div>
+      <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+
+      <label for="essay">Write your essay here</label>
+      <textarea id="essay" placeholder="Start with Requirement 1. The coach will guide you live as you type..."></textarea>
+
+      <div class="row" style="margin-top: 14px;">
+        <button onclick="copyEssay()">Copy Essay</button>
+        <button class="danger" onclick="clearEssay()">Clear</button>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="highlight-box">
+        <strong>Current writing goal</strong>
+        <p id="currentGoal" style="margin-bottom: 0;">Start with Requirement 1: identify the key economic concept.</p>
+      </div>
+
+      <h2>Live Feedback</h2>
+      <div id="feedback"></div>
+
+      <h2>Essay Structure Checklist</h2>
+      <ul class="checklist" id="checklist"></ul>
+
+      <h2>Useful Sentence Starters</h2>
+      <div class="sentence-bank" id="sentenceBank"></div>
+    </aside>
+  </main>
+
+  <footer>Designed for 17-year-old students practising structured essay writing.</footer>
+
+  <script>
+    const essay = document.getElementById('essay');
+    const essayType = document.getElementById('essayType');
+    const targetWords = document.getElementById('targetWords');
+    const question = document.getElementById('question');
+
+    const sentenceBanks = {
+      'economics-a': [
+        'Requirement 1: The key economic concept is...',
+        'Requirement 1: This is defined as...',
+        'Requirement 2: This leads to...',
+        'Requirement 2: As a result...',
+        'Hence, the equilibrium price / quantity will...'
+      ],
+      'economics-b': [
+        'Requirement 1: The key economic concept is...',
+        'Requirement 2: This leads to...',
+        'However, this depends on...',
+        'In the short run..., but in the long run...',
+        'Overall, this is effective only if...'
+      ],
+      argumentative: [
+        'One reason why this view is convincing is...',
+        'This argument assumes that...',
+        'However, critics may argue that...',
+        'A stronger position would be to consider...',
+        'Therefore, while the claim is partly valid, it is limited because...'
+      ],
+      gp: [
+        'This issue is complex because...',
+        'From a social perspective...',
+        'This is especially significant in today’s context because...',
+        'However, this argument may not apply equally to all groups.',
+        'Ultimately, the extent depends on...'
+      ]
+    };
+
+    function getWords(text) {
+      return text.trim().match(/\b[\w'-]+\b/g) || [];
+    }
+
+    function getParagraphs(text) {
+      return text.split(/\n+/).map(p => p.trim()).filter(Boolean);
+    }
+
+    function getSentences(text) {
+      return text.split(/[.!?]+/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function containsAny(text, terms) {
+      const lower = text.toLowerCase();
+      return terms.some(term => lower.includes(term));
+    }
+
+    function update() {
+      const text = essay.value;
+      const lower = text.toLowerCase();
+      const words = getWords(text);
+      const paragraphs = getParagraphs(text);
+      const sentences = getSentences(text);
+      const target = Number(targetWords.value) || 800;
+
+      document.getElementById('wordCount').textContent = words.length;
+      document.getElementById('paraCount').textContent = paragraphs.length;
+      document.getElementById('sentenceCount').textContent = sentences.length;
+
+      const checks = [];
+      const feedback = [];
+      let points = 0;
+      let maxPoints = essayType.value === 'economics-a' ? 6 : essayType.value === 'economics-b' ? 8 : 9;
+
+      const hasIntro = paragraphs.length > 0 && paragraphs[0].length > 80;
+      const hasStand = containsAny(lower, ['i argue', 'this essay argues', 'overall', 'to a large extent', 'to a small extent', 'partly']);
+      const hasExamples = containsAny(lower, ['for example', 'for instance', 'such as', 'in singapore', 'china', 'india', 'case study']);
+      const hasEvaluation = containsAny(lower, ['however', 'depends', 'limited', 'limitation', 'trade-off', 'side effect', 'short run', 'long run', 'extent']);
+      const hasConclusion = paragraphs.length >= 4 && containsAny(paragraphs[paragraphs.length - 1].toLowerCase(), ['overall', 'in conclusion', 'therefore', 'ultimately']);
+      const hasConnectors = containsAny(lower, ['firstly', 'secondly', 'moreover', 'therefore', 'hence', 'as a result', 'however']);
+      const enoughWords = words.length >= target * 0.75;
+      const goodParagraphs = paragraphs.length >= 4;
+      const questionFocus = question.value.split(/\s+/).filter(w => w.length > 5).some(w => lower.includes(w.toLowerCase().replace(/[^a-z]/g, '')));
+
+      let items;
+
+      if (essayType.value === 'economics-a') {
+        items = [
+          ['Requirement 1: Knowledge and understanding', containsAny(lower, ['defined as', 'refers to', 'means', 'demand', 'supply', 'subsidy', 'tax', 'price ceiling', 'price floor', 'externality', 'market failure', 'elasticity', 'inflation', 'unemployment', 'economic growth']), 'Identify and define the relevant economic concept. Use accurate economic terms.'],
+          ['Requirement 2: Application and analysis', containsAny(lower, ['this leads to', 'this causes', 'as a result', 'therefore', 'hence', 'increase in', 'decrease in', 'shift', 'shortage', 'surplus', 'equilibrium']), 'Explain the economic chain of reasoning step by step.'],
+          ['Question focus', questionFocus, 'Use the keywords from the question directly in your answer.'],
+          ['Logical explanation', hasConnectors, 'Use connectors such as because, therefore, hence and as a result.'],
+          ['Sufficient development', enoughWords, 'Develop the answer sufficiently for a 10-mark part (a).'],
+          ['Useful examples or context', hasExamples, 'Examples are useful only when they support the explanation.']
+        ];
+      } else if (essayType.value === 'economics-b') {
+        items = [
+          ['Requirement 1: Knowledge and understanding', containsAny(lower, ['defined as', 'refers to', 'means', 'demand', 'supply', 'subsidy', 'tax', 'price ceiling', 'price floor', 'externality', 'market failure', 'elasticity', 'inflation', 'unemployment', 'economic growth']), 'Identify and define the relevant economic concept. Use accurate economic terms.'],
+          ['Requirement 2: Application and analysis', containsAny(lower, ['this leads to', 'this causes', 'as a result', 'therefore', 'hence', 'increase in', 'decrease in', 'shift', 'shortage', 'surplus', 'equilibrium']), 'Explain the economic chain of reasoning and apply it to the question.'],
+          ['Evaluation required', hasEvaluation, 'For a 15-mark part (b), include judgement, limitations, conditions, trade-offs, or short-run versus long-run analysis.'],
+          ['Conclusion / final judgement', hasConclusion, 'End with an overall judgement that directly answers the question.'],
+          ['Question focus', questionFocus, 'Use the keywords from the question throughout your answer.'],
+          ['Logical connectors', hasConnectors, 'Use signposting words to show the flow of your argument.'],
+          ['Sufficient development', enoughWords, 'Develop the answer sufficiently for a 15-mark essay.'],
+          ['Useful examples or context', hasExamples, 'Use examples to support your economic arguments.']
+        ];
+      } else {
+        items = [
+          ['Clear introduction', hasIntro, 'Your introduction should define key terms and show the direction of the essay.'],
+          ['Clear stand / thesis', hasStand, 'Add a clear judgement, such as “This essay argues that...” or “Overall...”.'],
+          ['Relevant examples', hasExamples, 'Use examples to support your claims. Avoid making purely general points.'],
+          ['Evaluation', hasEvaluation, 'Add judgement using words like “however”, “depends”, “limited”, “short run” or “long run”.'],
+          ['Conclusion', hasConclusion, 'End with a final judgement that answers the question directly.'],
+          ['Logical connectors', hasConnectors, 'Use signposting words to show the flow of your argument.'],
+          ['Sufficient development', enoughWords, 'Develop your explanation further. Aim for at least 75% of the target word count.'],
+          ['Paragraph structure', goodParagraphs, 'Use separate paragraphs for introduction, body arguments, evaluation and conclusion.'],
+          ['Question focus', questionFocus, 'Make sure you use the keywords from the question throughout your essay.']
+        ];
+      }
+
+      items.forEach(([title, passed, advice]) => {
+        if (passed) points++;
+        checks.push(`<li><span class="pill ${passed ? 'good' : 'warn'}">${passed ? 'Done' : 'Improve'}</span> <strong>${title}</strong><br><span class="muted">${advice}</span></li>`);
+      });
+
+      if (words.length < 50) {
+        if (essayType.value === 'economics-a') {
+          feedback.push(['bad', 'Start with Requirement 1: define or identify the key economic concept. Evaluation is not required for part (a).']);
+          document.getElementById('currentGoal').textContent = 'Start with Requirement 1: identify the key economic concept.';
+        } else if (essayType.value === 'economics-b') {
+          feedback.push(['bad', 'Start with Requirement 1 and Requirement 2 first. Evaluation is also required later for part (b).']);
+          document.getElementById('currentGoal').textContent = 'Start with R1 and R2, then build towards evaluation.';
+        } else {
+          feedback.push(['bad', 'Start with an introduction that defines the issue, identifies the debate, and gives your stand.']);
+          document.getElementById('currentGoal').textContent = 'Write an introduction: define key terms, explain the issue, and give your stand.';
+        }
+      } else if (essayType.value === 'economics-a') {
+        feedback.push(['good', 'Good progress for part (a). Evaluation is not required. Focus on accurate Requirement 1 and well-developed Requirement 2.']);
+        document.getElementById('currentGoal').textContent = 'Refine R1 and R2: improve precision, economic explanation, examples and diagrams where useful.';
+      } else if (essayType.value === 'economics-b' && !hasEvaluation) {
+        feedback.push(['warn', 'Evaluation is required for part (b). Add limitations, conditions, trade-offs, or short-run versus long-run judgement.']);
+        document.getElementById('currentGoal').textContent = 'Add evaluation because this is a 15-mark part (b) question.';
+      } else if (essayType.value === 'economics-b' && !hasConclusion) {
+        feedback.push(['warn', 'Add a conclusion with an overall judgement that directly answers the question.']);
+        document.getElementById('currentGoal').textContent = 'Write a final judgement for part (b).';
+      } else {
+        feedback.push(['good', 'Good progress. Your essay has the required features for the selected question type.']);
+        document.getElementById('currentGoal').textContent = 'Refine your essay: improve clarity, examples, and judgement where required.';
+      }
+
+      const longSentences = sentences.filter(s => s.split(/\s+/).length > 35).length;
+      if (longSentences > 0) feedback.push(['warn', `${longSentences} sentence(s) may be too long. Break them into shorter sentences for clarity.`]);
+      if (paragraphs.some(p => p.split(/\s+/).length > 220)) feedback.push(['warn', 'One paragraph is very long. Consider splitting it into explanation and evaluation.']);
+      if (containsAny(lower, ['thing', 'stuff', 'bad', 'good']) && words.length > 100) feedback.push(['warn', 'Replace vague words like “good”, “bad”, “thing” or “stuff” with precise academic language.']);
+
+      const readiness = Math.round((points / maxPoints) * 100);
+      document.getElementById('score').textContent = readiness + '%';
+      document.getElementById('progressBar').style.width = readiness + '%';
+      document.getElementById('checklist').innerHTML = checks.join('');
+      document.getElementById('feedback').innerHTML = feedback.map(([type, msg]) => `<div class="feedback-item ${type}-border"><span class="pill ${type}">${type === 'good' ? 'Strong' : type === 'bad' ? 'Start here' : 'Suggestion'}</span><br>${msg}</div>`).join('');
+      renderSentenceBank();
+    }
+
+    function renderSentenceBank() {
+      const bank = sentenceBanks[essayType.value];
+      document.getElementById('sentenceBank').innerHTML = bank.map(sentence => `<button onclick="insertSentence('${sentence.replace(/'/g, "\\'")}')">${sentence}</button>`).join('');
+    }
+
+    function insertSentence(sentence) {
+      const start = essay.selectionStart;
+      const end = essay.selectionEnd;
+      const before = essay.value.substring(0, start);
+      const after = essay.value.substring(end);
+      essay.value = before + sentence + ' ' + after;
+      essay.focus();
+      essay.selectionStart = essay.selectionEnd = start + sentence.length + 1;
+      update();
+    }
+
+    function copyEssay() {
+      navigator.clipboard.writeText(essay.value);
+      alert('Essay copied!');
+    }
+
+    function clearEssay() {
+      if (confirm('Clear the essay?')) {
+        essay.value = '';
+        update();
+      }
+    }
+
+    essay.addEventListener('input', update);
+    essayType.addEventListener('change', update);
+    targetWords.addEventListener('input', update);
+    question.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>
